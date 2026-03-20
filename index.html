@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ROI Calculator — How Much Is Your Business Losing Without AI?</title>
+<meta name="description" content="Calculate how much money your business could save with AI automation. Free ROI calculator by Yassin El Fennir.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#3b82f6;--cyan:#06b6d4;--bg:#0a0a0f;--card:#111118;--card2:#16161f;--border:#1e1e2e;--text:#e2e8f0;--muted:#94a3b8;--green:#22c55e;--red:#ef4444;--orange:#f97316}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+.gradient-text{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gradient-bg{background:linear-gradient(135deg,var(--blue),var(--cyan))}
+.gradient-border{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--blue),var(--cyan)) border-box;border-radius:16px}
+
+/* Hero */
+.hero{text-align:center;padding:80px 20px 40px;position:relative}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,0.08) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-block;padding:6px 16px;border-radius:50px;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;background:rgba(59,130,246,0.1);color:var(--cyan);border:1px solid rgba(6,182,212,0.2)}
+.hero h1{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.15;max-width:800px;margin:0 auto 16px}
+.hero p{font-size:clamp(16px,2.5vw,20px);color:var(--muted);max-width:550px;margin:0 auto 32px}
+.hero-arrow{font-size:32px;animation:bounce 2s infinite;display:block;color:var(--cyan)}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+/* Container */
+.container{max-width:720px;margin:0 auto;padding:0 20px}
+
+/* Steps */
+.step{display:none;animation:fadeUp .5s ease}
+.step.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* Progress */
+.progress-bar{display:flex;gap:8px;margin-bottom:40px;padding:0 20px}
+.progress-segment{flex:1;height:4px;border-radius:4px;background:var(--border);transition:background .4s}
+.progress-segment.done{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+
+/* Step Header */
+.step-header{text-align:center;margin-bottom:32px}
+.step-number{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:14px;font-weight:700;margin-bottom:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.step-header h2{font-size:24px;font-weight:700}
+.step-header p{color:var(--muted);font-size:15px;margin-top:4px}
+
+/* Form Elements */
+.form-group{margin-bottom:28px}
+.form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.form-group .sublabel{font-size:13px;color:var(--muted);font-weight:400}
+select{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;transition:border-color .3s}
+select:focus{outline:none;border-color:var(--blue)}
+
+/* Slider */
+.slider-wrap{position:relative}
+.slider-value{text-align:right;font-size:22px;font-weight:700;margin-bottom:8px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));cursor:pointer;box-shadow:0 0 12px rgba(59,130,246,0.4)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));cursor:pointer;border:none}
+
+/* Checkboxes */
+.checkbox-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.checkbox-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--border);cursor:pointer;transition:all .25s;user-select:none}
+.checkbox-item:hover{border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.05)}
+.checkbox-item.checked{border-color:var(--blue);background:rgba(59,130,246,0.08)}
+.checkbox-item input{display:none}
+.check-box{width:20px;height:20px;min-width:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all .25s;font-size:12px;color:transparent}
+.checkbox-item.checked .check-box{background:linear-gradient(135deg,var(--blue),var(--cyan));border-color:transparent;color:#fff}
+.check-label{font-size:14px;line-height:1.4}
+
+/* Buttons */
+.btn-row{display:flex;gap:12px;margin-top:36px}
+.btn{padding:14px 28px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .3s;flex:1;text-align:center}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,0.3)}
+.btn-secondary{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+.btn-secondary:hover{color:var(--text);border-color:var(--blue)}
+
+/* Results */
+.results-section{padding-bottom:40px}
+.result-main{text-align:center;padding:40px 24px;border-radius:16px;background:var(--card);border:1px solid var(--border);margin-bottom:24px;position:relative;overflow:hidden}
+.result-main::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.losing-label{font-size:14px;color:var(--red);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.losing-amount{font-size:clamp(36px,7vw,56px);font-weight:800;color:var(--red);line-height:1.2}
+.losing-amount span{font-size:18px;vertical-align:super;font-weight:600}
+.divider-arrow{font-size:28px;margin:20px 0;color:var(--cyan);display:block}
+.saving-label{font-size:14px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.saving-amount{font-size:clamp(36px,7vw,56px);font-weight:800;line-height:1.2}
+.saving-amount .gradient-text{background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.annual-row{display:flex;justify-content:center;gap:32px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.annual-item{text-align:center}
+.annual-item .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.annual-item .value{font-size:22px;font-weight:700;margin-top:2px}
+.annual-item .value.green{color:var(--green)}
+.annual-item .value.blue{color:var(--cyan)}
+
+/* Breakdown Chart */
+.breakdown{margin-bottom:32px}
+.breakdown h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.bar-item{margin-bottom:16px}
+.bar-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar-header .bar-label{color:var(--muted)}
+.bar-header .bar-value{font-weight:700;color:var(--text)}
+.bar-track{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.25,.46,.45,.94);width:0}
+.bar-fill.blue{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.bar-fill.green{background:linear-gradient(90deg,var(--green),#10b981)}
+.bar-fill.orange{background:linear-gradient(90deg,var(--orange),#eab308)}
+
+/* CTA */
+.cta-section{text-align:center;padding:48px 24px;border-radius:16px;background:var(--card);border:1px solid var(--border);margin-bottom:32px;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top,rgba(59,130,246,0.06),transparent 60%);pointer-events:none}
+.cta-section h2{font-size:clamp(22px,4vw,32px);font-weight:800;margin-bottom:8px}
+.cta-section .guarantee{font-size:15px;color:var(--muted);margin-bottom:32px;max-width:500px;margin-left:auto;margin-right:auto}
+
+/* Packages */
+.packages{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:32px;text-align:left}
+.package{padding:20px;border-radius:14px;background:var(--card2);border:1px solid var(--border);transition:all .3s;position:relative}
+.package:hover{border-color:rgba(59,130,246,0.3);transform:translateY(-2px)}
+.package.featured{border-color:var(--blue);box-shadow:0 0 24px rgba(59,130,246,0.15)}
+.package.featured::before{content:'MOST POPULAR';position:absolute;top:-10px;left:20px;padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:1px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.package-name{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+.package-price{font-size:28px;font-weight:800;margin-bottom:4px}.package-price span{font-size:14px;color:var(--muted);font-weight:400}
+.package-desc{font-size:13px;color:var(--muted);margin-bottom:12px}
+.package-features{list-style:none;margin-bottom:16px}
+.package-features li{font-size:13px;padding:3px 0;color:var(--text)}
+.package-features li::before{content:'✓ ';color:var(--green);font-weight:700}
+.pkg-btn{display:block;width:100%;padding:12px;border-radius:10px;text-align:center;font-size:14px;font-weight:600;text-decoration:none;transition:all .3s}
+.pkg-btn-primary{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.pkg-btn-primary:hover{box-shadow:0 6px 20px rgba(59,130,246,0.3);transform:translateY(-1px)}
+.pkg-btn-secondary{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.pkg-btn-secondary:hover{border-color:var(--blue)}
+
+/* WhatsApp & Share */
+.wa-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;background:#25d366;color:#fff;font-size:15px;font-weight:600;text-decoration:none;transition:all .3s;margin-top:16px}
+.wa-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,211,102,0.3)}
+.share-row{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.share-btn{padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text);transition:all .25s}
+.share-btn:hover{border-color:var(--blue);color:var(--cyan)}
+.share-btn.copied{background:rgba(34,197,94,0.1);border-color:var(--green);color:var(--green)}
+
+/* Footer */
+footer{text-align:center;padding:40px 20px;border-top:1px solid var(--border);margin-top:60px}
+footer a{color:var(--cyan);text-decoration:none}
+footer p{font-size:13px;color:var(--muted);margin-bottom:4px}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);padding:12px 24px;border-radius:10px;background:var(--green);color:#fff;font-size:14px;font-weight:600;opacity:0;transition:all .4s;z-index:999;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Responsive */
+@media(min-width:640px){
+  .checkbox-grid{grid-template-columns:1fr 1fr}
+  .packages{grid-template-columns:repeat(3,1fr)}
+  .package.featured{margin-top:-8px;margin-bottom:-8px;padding-top:28px}
+  .annual-row{gap:48px}
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <span class="hero-badge">Free AI ROI Calculator</span>
+  <h1>How Much Is Your Business <span class="gradient-text">Losing Without AI?</span></h1>
+  <p>Calculate your potential savings in 60 seconds</p>
+  <span class="hero-arrow">&#8595;</span>
+</section>
+
+<!-- Calculator -->
+<div class="container">
+  <div class="progress-bar">
+    <div class="progress-segment done" id="prog1"></div>
+    <div class="progress-segment" id="prog2"></div>
+    <div class="progress-segment" id="prog3"></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step active" id="step1">
+    <div class="step-header">
+      <div class="step-number">1</div>
+      <h2>Tell Us About Your Business</h2>
+      <p>We'll tailor the analysis to your industry</p>
+    </div>
+
+    <div class="form-group">
+      <label>Business Type</label>
+      <select id="bizType">
+        <option value="">Select your industry...</option>
+        <option value="restaurant">Restaurant / Cafe</option>
+        <option value="auto">Auto Repair / Car Wash</option>
+        <option value="salon">Hair Salon / Beauty</option>
+        <option value="clinic">Clinic / Healthcare</option>
+        <option value="law">Law Firm</option>
+        <option value="realestate">Real Estate</option>
+        <option value="ecommerce">E-commerce / Online Store</option>
+        <option value="other">Other Service Business</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Number of Employees</label>
+      <div class="slider-wrap">
+        <div class="slider-value" id="empVal">5</div>
+        <input type="range" id="employees" min="1" max="50" value="5">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Monthly Revenue <span class="sublabel">(approximate)</span></label>
+      <div class="slider-wrap">
+        <div class="slider-value" id="revVal">&euro;15,000</div>
+        <input type="range" id="revenue" min="5000" max="100000" value="15000" step="1000">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step" id="step2">
+    <div class="step-header">
+      <div class="step-number">2</div>
+      <h2>What's Holding You Back?</h2>
+      <p>Select all pain points that apply</p>
+    </div>
+
+    <div class="checkbox-grid" id="painPoints">
+      <label class="checkbox-item" data-value="calls">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Missing phone calls from customers</span>
+      </label>
+      <label class="checkbox-item" data-value="admin">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Spending too much time on admin tasks</span>
+      </label>
+      <label class="checkbox-item" data-value="booking">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">No online booking system</span>
+      </label>
+      <label class="checkbox-item" data-value="response">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Can't respond to customers fast enough</span>
+      </label>
+      <label class="checkbox-item" data-value="social">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Social media takes too much time</span>
+      </label>
+      <label class="checkbox-item" data-value="website">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Losing customers to competitors with better websites</span>
+      </label>
+      <label class="checkbox-item" data-value="invoicing">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">Manual invoicing and follow-ups</span>
+      </label>
+      <label class="checkbox-item" data-value="email">
+        <input type="checkbox"><div class="check-box">&#10003;</div>
+        <span class="check-label">No email marketing</span>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="calculate()">Calculate My Savings &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Results -->
+  <div class="step" id="step3">
+    <div class="results-section">
+
+      <div class="result-main">
+        <div class="losing-label">You're losing approximately</div>
+        <div class="losing-amount" id="losingAmt">&euro;0</div>
+        <div style="font-size:14px;color:var(--muted)">per month</div>
+
+        <span class="divider-arrow">&#8595;</span>
+
+        <div class="saving-label">With AI automation you could save</div>
+        <div class="saving-amount"><span class="gradient-text" id="savingAmt">&euro;0</span></div>
+        <div style="font-size:14px;color:var(--muted)">per month</div>
+
+        <div class="annual-row">
+          <div class="annual-item">
+            <div class="label">Annual Savings</div>
+            <div class="value green" id="annualSave">&euro;0</div>
+          </div>
+          <div class="annual-item">
+            <div class="label">First-Year ROI</div>
+            <div class="value blue" id="roiVal">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown -->
+      <div class="breakdown gradient-border" style="padding:24px">
+        <h3>Savings Breakdown</h3>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Time Saved</span><span class="bar-value" id="barTime">&euro;0/mo</span></div>
+          <div class="bar-track"><div class="bar-fill blue" id="barTimeFill"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Revenue Increase</span><span class="bar-value" id="barRev">&euro;0/mo</span></div>
+          <div class="bar-track"><div class="bar-fill green" id="barRevFill"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-label">Cost Reduction</span><span class="bar-value" id="barCost">&euro;0/mo</span></div>
+          <div class="bar-track"><div class="bar-fill orange" id="barCostFill"></div></div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-section">
+        <h2>Start Saving Today &mdash; <span class="gradient-text">Zero Risk</span></h2>
+        <p class="guarantee">I'll build your AI automation in 48 hours. If it doesn't deliver results, you don't pay.</p>
+
+        <div class="packages">
+          <div class="package">
+            <div class="package-name">Quick Start</div>
+            <div class="package-price">&euro;499</div>
+            <div class="package-desc">Perfect for getting started</div>
+            <ul class="package-features">
+              <li>AI Chatbot for your website</li>
+              <li>Online booking system</li>
+              <li>48-hour delivery</li>
+              <li>30-day support</li>
+            </ul>
+            <a href="https://revolut.me/yelfennir" target="_blank" class="pkg-btn pkg-btn-secondary">Get Started</a>
+          </div>
+
+          <div class="package featured">
+            <div class="package-name">Business Pro</div>
+            <div class="package-price">&euro;1,499</div>
+            <div class="package-desc">Full automation suite</div>
+            <ul class="package-features">
+              <li>Everything in Quick Start</li>
+              <li>Email marketing automation</li>
+              <li>Social media scheduler</li>
+              <li>Invoice automation</li>
+              <li>90-day support</li>
+            </ul>
+            <a href="https://revolut.me/yelfennir" target="_blank" class="pkg-btn pkg-btn-primary">Most Popular</a>
+          </div>
+
+          <div class="package">
+            <div class="package-name">Enterprise</div>
+            <div class="package-price">&euro;4,999</div>
+            <div class="package-desc">Custom AI system</div>
+            <ul class="package-features">
+              <li>Everything in Business Pro</li>
+              <li>Custom AI workflows</li>
+              <li>CRM integration</li>
+              <li>Voice AI agent</li>
+              <li>12-month support</li>
+            </ul>
+            <a href="https://revolut.me/yelfennir" target="_blank" class="pkg-btn pkg-btn-secondary">Contact Me</a>
+          </div>
+        </div>
+
+        <a href="https://wa.me/358466109064?text=Hi%20Yassin!%20I%20used%20the%20ROI%20calculator%20and%20I'm%20interested%20in%20AI%20automation%20for%20my%20business." class="wa-btn" target="_blank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Chat on WhatsApp
+        </a>
+
+        <div class="share-row">
+          <button class="share-btn" id="shareBtn" onclick="shareResults()">&#128279; Share Results</button>
+          <button class="share-btn" onclick="shareTwitter()">&#120143; Share on X</button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-secondary" onclick="goStep(1)" style="max-width:200px">&larr; Recalculate</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p><strong>Yassin El Fennir</strong></p>
+  <p><a href="https://elfennir.com" target="_blank">elfennir.com</a> &middot; <a href="tel:+358466109064">+358 46 6109064</a></p>
+  <p style="margin-top:8px">&copy; 2026 El Fennir Digital. All rights reserved.</p>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Slider live values
+const empSlider = document.getElementById('employees');
+const revSlider = document.getElementById('revenue');
+empSlider.addEventListener('input', () => {
+  document.getElementById('empVal').textContent = empSlider.value;
+});
+revSlider.addEventListener('input', () => {
+  document.getElementById('revVal').innerHTML = '&euro;' + Number(revSlider.value).toLocaleString();
+});
+
+// Checkbox toggle
+document.querySelectorAll('.checkbox-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    const cb = item.querySelector('input');
+    cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+  });
+});
+
+// Navigation
+function goStep(n) {
+  if (n === 2 && !document.getElementById('bizType').value) {
+    showToast('Please select your business type');
+    return;
+  }
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.getElementById('prog1').classList.toggle('done', n >= 1);
+  document.getElementById('prog2').classList.toggle('done', n >= 2);
+  document.getElementById('prog3').classList.toggle('done', n >= 3);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Industry multipliers
+const industryMult = {
+  restaurant: 1.2,
+  auto: 1.1,
+  salon: 1.0,
+  clinic: 1.3,
+  law: 1.4,
+  realestate: 1.3,
+  ecommerce: 1.15,
+  other: 1.0
+};
+
+// Calculation result storage
+let calcResults = {};
+
+function calculate() {
+  const selected = document.querySelectorAll('.checkbox-item.checked');
+  if (selected.length === 0) {
+    showToast('Select at least one pain point');
+    return;
+  }
+
+  const biz = document.getElementById('bizType').value;
+  const emp = parseInt(empSlider.value);
+  const rev = parseInt(revSlider.value);
+  const mult = industryMult[biz] || 1;
+  const pains = Array.from(selected).map(el => el.dataset.value);
+
+  let timeSaved = 0;   // euro
+  let revenueInc = 0;  // euro
+  let costReduc = 0;   // euro
+
+  // Missed calls: 8-15 calls/week missed * €50-150 each
+  if (pains.includes('calls')) {
+    const missedCalls = Math.round(5 + emp * 0.8);
+    const avgValue = 50 + (rev / 100000) * 100;
+    const monthly = missedCalls * 4 * avgValue;
+    revenueInc += monthly * 0.6;
+    costReduc += monthly * 0.15;
+  }
+
+  // Admin time: emp * 5-10h/week * €25/h
+  if (pains.includes('admin')) {
+    const hours = Math.round(3 + emp * 1.2);
+    timeSaved += hours * 4 * 25;
+  }
+
+  // No booking: +15% revenue
+  if (pains.includes('booking')) {
+    revenueInc += rev * 0.15;
+  }
+
+  // Slow response: lose 20% of inquiries
+  if (pains.includes('response')) {
+    const monthlyInquiries = 20 + emp * 4;
+    const lostValue = monthlyInquiries * 0.2 * (rev / (monthlyInquiries * 2));
+    revenueInc += lostValue * 0.7;
+  }
+
+  // Social media: 10-15h/week
+  if (pains.includes('social')) {
+    timeSaved += (8 + emp * 0.5) * 4 * 25;
+  }
+
+  // Bad website: -10% revenue
+  if (pains.includes('website')) {
+    revenueInc += rev * 0.10;
+  }
+
+  // Manual invoicing: 5-8h/week
+  if (pains.includes('invoicing')) {
+    timeSaved += (4 + emp * 0.6) * 4 * 25;
+    costReduc += emp * 30;
+  }
+
+  // No email marketing: +10% revenue
+  if (pains.includes('email')) {
+    revenueInc += rev * 0.10;
+  }
+
+  // Apply industry multiplier
+  timeSaved = Math.round(timeSaved * mult);
+  revenueInc = Math.round(revenueInc * mult);
+  costReduc = Math.round(costReduc * mult);
+
+  const totalMonthly = timeSaved + revenueInc + costReduc;
+  // Losses are slightly higher than savings (you can't capture 100%)
+  const losing = Math.round(totalMonthly * 1.3);
+  const annual = totalMonthly * 12;
+  const roi = Math.round((annual / 1499) * 100);
+
+  calcResults = { losing, totalMonthly, annual, roi, timeSaved, revenueInc, costReduc };
+
+  // Go to step 3
+  goStep(3);
+
+  // Animate numbers
+  setTimeout(() => {
+    animateValue('losingAmt', losing, true);
+    animateValue('savingAmt', totalMonthly, false);
+    document.getElementById('annualSave').innerHTML = '&euro;' + annual.toLocaleString();
+    document.getElementById('roiVal').textContent = roi + '%';
+
+    // Bars
+    const maxBar = Math.max(timeSaved, revenueInc, costReduc, 1);
+    document.getElementById('barTime').innerHTML = '&euro;' + timeSaved.toLocaleString() + '/mo';
+    document.getElementById('barRev').innerHTML = '&euro;' + revenueInc.toLocaleString() + '/mo';
+    document.getElementById('barCost').innerHTML = '&euro;' + costReduc.toLocaleString() + '/mo';
+    setTimeout(() => {
+      document.getElementById('barTimeFill').style.width = (timeSaved / maxBar * 100) + '%';
+      document.getElementById('barRevFill').style.width = (revenueInc / maxBar * 100) + '%';
+      document.getElementById('barCostFill').style.width = (costReduc / maxBar * 100) + '%';
+    }, 200);
+  }, 300);
+}
+
+function animateValue(id, target, isRed) {
+  const el = document.getElementById(id);
+  let current = 0;
+  const step = Math.max(1, Math.round(target / 40));
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    if (isRed) {
+      el.innerHTML = '&euro;' + current.toLocaleString();
+    } else {
+      el.innerHTML = '<span class="gradient-text" style="background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&euro;' + current.toLocaleString() + '</span>';
+    }
+  }, 30);
+}
+
+function shareResults() {
+  const text = `I just found out my business is losing \u20AC${calcResults.losing.toLocaleString()}/month without AI! \uD83E\uDD2F\n\nWith AI automation I could save \u20AC${calcResults.totalMonthly.toLocaleString()}/month (\u20AC${calcResults.annual.toLocaleString()}/year).\n\nCheck yours: https://elfennir.com/products/roi-calculator/`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('shareBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = '&#10003; Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '&#128279; Share Results';
+    }, 2500);
+  }).catch(() => showToast('Tap and hold to copy'));
+}
+
+function shareTwitter() {
+  const text = encodeURIComponent(`I just found out my business is losing \u20AC${calcResults.losing.toLocaleString()}/month without AI!\n\nWith AI automation: \u20AC${calcResults.totalMonthly.toLocaleString()}/month in savings.\n\nFree calculator by @yaborohy:`);
+  const url = encodeURIComponent('https://elfennir.com/products/roi-calculator/');
+  window.open(`https://x.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
